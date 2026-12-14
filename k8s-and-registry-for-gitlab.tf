@@ -290,3 +290,9 @@ resource "yandex_iam_service_account_api_key" "registry-api-key" {
     "yc.cloud-registry.artifacts.pull",
   ]
 }
+
+output "registry_api_key_secret" {
+  description = "Secret key for Cloud Registry API key. Use as CI_REGISTRY_KEY in GitLab CI/CD."
+  value       = yandex_iam_service_account_api_key.registry-api-key.secret_key
+  sensitive   = true
+}

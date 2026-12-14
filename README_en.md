@@ -9,12 +9,10 @@ Setting up the infrastructure for Managed Service for Kubernetes® and Cloud Reg
 
 Before applying the configuration, specify the variable values in the `k8s-and-registry-for-gitlab.auto.tfvars` file.
 
-**Note.** The Yandex Cloud Terraform provider does not support creating API keys for service accounts, while Cloud Registry only accepts API keys for GitLab access (an authorized key returns a 401 error). After applying the configuration, create an API key manually:
+After running `terraform apply`, the API key for GitLab access to Cloud Registry is created automatically by the `yandex_iam_service_account_api_key` resource. Retrieve the key value from Terraform output:
 
 ```
-yc iam api-key create \
-  --service-account-name <service_account_name> \
-  --scopes yc.cloud-registry.artifacts.push,yc.cloud-registry.artifacts.pull
+terraform output -raw registry_api_key_secret
 ```
 
-For more information, see the [API key management documentation](https://yandex.cloud/en/docs/iam/operations/authentication/manage-api-keys).
+Use the retrieved value as the `CI_REGISTRY_KEY` variable in your GitLab CI/CD settings.

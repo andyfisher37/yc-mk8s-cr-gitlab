@@ -9,12 +9,10 @@
 
 Перед применением конфигурации укажите значения переменных в файле `k8s-and-registry-for-gitlab.auto.tfvars`.
 
-**Примечание.** Terraform-провайдер Yandex Cloud не поддерживает создание API-ключей сервисных аккаунтов, а Cloud Registry принимает для доступа из GitLab только API-ключи (авторизованный ключ возвращает ошибку 401). После применения конфигурации создайте API-ключ вручную:
+После применения конфигурации (`terraform apply`) API-ключ для доступа к реестру из GitLab создаётся автоматически ресурсом `yandex_iam_service_account_api_key`. Значение ключа доступно в выводе Terraform как `sensitive`-переменная:
 
 ```
-yc iam api-key create \
-  --service-account-name <имя_сервисного_аккаунта> \
-  --scopes yc.cloud-registry.artifacts.push,yc.cloud-registry.artifacts.pull
+terraform output -raw registry_api_key_secret
 ```
 
-Подробнее см. [документацию по управлению API-ключами](https://yandex.cloud/ru/docs/iam/operations/authentication/manage-api-keys).
+Используйте полученное значение в качестве переменной `CI_REGISTRY_KEY` в настройках GitLab CI/CD.
