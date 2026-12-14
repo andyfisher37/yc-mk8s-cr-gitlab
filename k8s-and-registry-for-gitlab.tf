@@ -197,6 +197,15 @@ resource "yandex_resourcemanager_folder_iam_binding" "images-pusher" {
   ]
 }
 
+# Assign "cloud-registry.artifacts.scanner" role to Kubernetes service account
+resource "yandex_resourcemanager_folder_iam_binding" "images-scanner" {
+  folder_id = var.folder_id
+  role      = "cloud-registry.artifacts.scanner"
+  members = [
+    "serviceAccount:${yandex_iam_service_account.k8s-sa.id}"
+  ]
+}
+
 resource "yandex_kubernetes_cluster" "k8s-cluster" {
   description = "Managed Service for Kubernetes cluster"
   name        = local.k8s_cluster_name
@@ -219,7 +228,8 @@ resource "yandex_kubernetes_cluster" "k8s-cluster" {
   depends_on = [
     yandex_resourcemanager_folder_iam_binding.editor,
     yandex_resourcemanager_folder_iam_binding.images-puller,
-    yandex_resourcemanager_folder_iam_binding.images-pusher
+    yandex_resourcemanager_folder_iam_binding.images-pusher,
+    yandex_resourcemanager_folder_iam_binding.images-scanner
   ]
 }
 
@@ -271,10 +281,12 @@ resource "yandex_cloudregistry_registry" "cloud-registry" {
   type = "LOCAL"  # Required. Registry type.
 }
 
-# NOTE: The Terraform provider does not support creating API keys for service accounts,
-# and Cloud Registry accepts API keys (not authorized keys) for GitLab access.
-# After applying this configuration, create an API key manually:
-#   yc iam api-key create \
-#     --service-account-name <sa_name> \
-#     --scopes yc.cloud-registry.artifacts.push,yc.cloud-registry.artifacts.pull
-# See https://cloud.yandex.com/en/docs/iam/operations/authentication/manage-api-keys
+# API key for GitLab access to Cloud Registry
+resource "yandex_iam_service_account_api_key" "registry-api-key" {
+  service_account_id = yandex_iam_service_account.k8s-sa.id
+  description        = "API key for Cloud Registry access from GitLab CI"
+  scopes = [
+    "yc.cloud-registry.artifacts.push",
+    "yc.cloud-registry.artifacts.pull",
+  ]
+}
