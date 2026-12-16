@@ -7,7 +7,13 @@ You can:
 
 Setting up the infrastructure for Managed Service for Kubernetes® and Cloud Registry using Terraform is described in the tutorials. The required configuration files [k8s-and-registry-for-gitlab.tf](k8s-and-registry-for-gitlab.tf) and [k8s-and-registry-for-gitlab.auto.tfvars](k8s-and-registry-for-gitlab.auto.tfvars) are located in this repository.
 
-Before applying the configuration, specify the variable values in the `k8s-and-registry-for-gitlab.auto.tfvars` file.
+Before applying the configuration, specify the variable values in the `k8s-and-registry-for-gitlab.auto.tfvars` file:
+
+* `folder_id` — folder ID.
+* `k8s_version` — Kubernetes version.
+* `sa_name` — service account name.
+* `registry_name` — Cloud Registry name.
+* `zone_id` — availability zone for the subnet and the Kubernetes node group.
 
 After running `terraform apply`, the API key for GitLab access to Cloud Registry is created automatically by the `yandex_iam_service_account_api_key` resource. Retrieve the key value from Terraform output:
 

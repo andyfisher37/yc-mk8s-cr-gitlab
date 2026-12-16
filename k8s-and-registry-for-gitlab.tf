@@ -29,6 +29,11 @@ variable "registry_name" {
   type = string # Cloud Registry name.
 }
 
+variable "zone_id" {
+  type        = string # Availability zone for the subnet and the Kubernetes node group.
+  description = "Availability zone where the subnet and the Kubernetes node group will be created."
+}
+
 # The following settings are predefined. Change them only if necessary.
 locals {
   network_name             = "k8s-network"         # Name of the network
@@ -46,9 +51,9 @@ resource "yandex_vpc_network" "k8s-network" {
 }
 
 resource "yandex_vpc_subnet" "subnet-a" {
-  description    = "Subnet in ru-central1-a availability zone"
+  description    = "Subnet in the selected availability zone"
   name           = local.subnet_name
-  zone           = "ru-central1-a"
+  zone           = var.zone_id
   network_id     = yandex_vpc_network.k8s-network.id
   v4_cidr_blocks = [local.zone_a_v4_cidr_blocks]
 }
@@ -214,7 +219,7 @@ resource "yandex_kubernetes_cluster" "k8s-cluster" {
   master {
     version = var.k8s_version
     master_location {
-      zone      = yandex_vpc_subnet.subnet-a.zone
+      zone      = var.zone_id
       subnet_id = yandex_vpc_subnet.subnet-a.id
     }
 
@@ -247,7 +252,7 @@ resource "yandex_kubernetes_node_group" "k8s-node-group" {
 
   allocation_policy {
     location {
-      zone = "ru-central1-a"
+      zone = var.zone_id
     }
   }
 
